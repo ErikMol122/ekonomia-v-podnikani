@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ekonómia v podnikaní – Cvičný test č. 2</title>
+<style>
+:root{--ink:#172033;--muted:#667085;--line:#e4e8ef;--blue:#2457c5;--blue2:#eaf0ff;--bg:#f4f6fa;--green:#16834a;--red:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(22px,4vw,38px);box-shadow:0 8px 30px rgba(20,35,70,.06)}
+h1{font-size:clamp(1.7rem,4vw,2.35rem);line-height:1.15;margin:0 0 8px}
+h2{font-size:1.25rem;margin:30px 0 14px}
+.subtitle{color:var(--muted);margin:0 0 24px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
+.stat{background:#f7f8fb;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+.stat strong{display:block;font-size:1.6rem;color:var(--blue)}
+.stat span{font-size:.9rem;color:var(--muted)}
+.instructions{padding-left:22px;color:#344054}
+button{border:0;border-radius:11px;padding:13px 22px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:white}
+.primary:hover{background:#1947a8}
+.secondary{background:#eef1f6;color:var(--ink)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:0;background:rgba(244,246,250,.94);backdrop-filter:blur(8px);padding:12px 0;z-index:5}
+.timer{font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 15px;min-width:105px;text-align:center}
+.timer.warning{color:var(--red);border-color:#f1b6b1}
+.progress{color:var(--muted);font-size:.9rem}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;margin:14px 0}
+.qhead{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.88rem;margin-bottom:8px}
+.qtext{font-weight:650;margin:0 0 14px}
+.option{display:flex;gap:11px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}
+.option:hover{background:#f8faff;border-color:#b9c9f3}
+.option input{margin-top:5px;accent-color:var(--blue);flex:0 0 auto}
+.option.correct{border-color:#7bc69a;background:#effaf3}
+.option.wrong{border-color:#e6a09a;background:#fff3f2}
+.actions{display:flex;justify-content:flex-end;margin:24px 0}
+.hidden{display:none!important}
+.resultbox{margin:18px 0;padding:20px;border-radius:14px;background:var(--blue2);border:1px solid #cdd9fb}
+.score{font-size:2.4rem;font-weight:850;color:var(--blue);line-height:1.2}
+.result-meta{color:#344054;margin-top:8px}
+.feedback{margin-top:18px}
+.feedback-item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px;margin:10px 0}
+.feedback-item h3{font-size:1rem;margin:0 0 7px}
+.good{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+.small{color:var(--muted);font-size:.9rem}
+@media(max-width:560px){.stats{grid-template-columns:1fr}.topbar{align-items:flex-start}.qcard{padding:17px}.actions button{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="intro" class="panel">
+  <h1>Ekonómia v podnikaní</h1>
+  <p class="subtitle">Cvičný priebežný test č. 2 · 2026</p>
+  <div class="stats">
+    <div class="stat"><strong>20 min</strong><span>časový limit</span></div>
+    <div class="stat"><strong>35</strong><span>otázok</span></div>
+    <div class="stat"><strong>40</strong><span>maximálny počet bodov</span></div>
+  </div>
+  <h2>Pokyny k testu</h2>
+  <ul class="instructions">
+    <li>Pri každej otázke vyber jednu správnu odpoveď z možností A – E.</li>
+    <li>Otázky označené <b>[2 body]</b> sú výpočtové a za správnu odpoveď získavaš 2 body. Ostatné otázky sú za 1 bod.</li>
+    <li>Časovač sa spustí automaticky po stlačení tlačidla <b>Začať test</b>.</li>
+    <li>Test môžeš kedykoľvek ukončiť tlačidlom <b>Vyhodnotenie</b> na konci otázok.</li>
+    <li>Po uplynutí 20 minút sa test automaticky ukončí a vyhodnotí. Nezodpovedané otázky získajú 0 bodov.</li>
+    <li>Po vyhodnotení uvidíš počet bodov, úspešnosť a správne odpovede.</li>
+  </ul>
+  <p class="small">Odporúčanie: pracuj bez poznámok a kalkulačku použi iba vtedy, ak ju povoľuje váš vyučujúci.</p>
+  <button class="primary" id="startBtn">Začať test</button>
+</section>
+
+<section id="exam" class="hidden">
+  <div class="topbar">
+    <div><b>Priebežný test</b><div class="progress" id="progress">Otázky 1 – 35</div></div>
+    <div class="timer" id="timer" aria-live="polite">20:00</div>
+  </div>
+  <div id="questions"></div>
+  <div class="actions"><button class="primary" id="submitBtn">Vyhodnotenie</button></div>
+</section>
+
+<section id="results" class="panel hidden">
+  <h1>Vyhodnotenie testu</h1>
+  <div class="resultbox">
+    <div class="score" id="score">0 / 40 bodov</div>
+    <div class="result-meta" id="resultMeta"></div>
+  </div>
+  <p id="resultMessage"></p>
+  <div class="feedback" id="feedback"></div>
+  <div class="actions"><button class="secondary" onclick="location.reload()">Spustiť test znova</button></div>
+</section>
+</div>
+<script>
+const questions = [
+{t:"Firma má možnosť realizovať iba jeden z troch projektov. Očakávané prínosy sú: otvorenie novej predajne 9 000 €, spustenie e-shopu 6 500 € a nákup nového softvéru 4 000 €. Firma sa rozhodne otvoriť novú predajňu. Aké sú oportunitné náklady tohto rozhodnutia?",o:["9 000 €","6 500 €","4 000 €","13 000 €","2 500 €"],a:1,p:1},
+{t:"Pri výrobe 3 jednotiek produktu A dokáže firma maximálne vyrobiť 18 jednotiek produktu B. Firma skutočne vyrába 3 jednotky A a 15 jednotiek B. Ako interpretujeme tento bod vzhľadom na PPF?",o:["Bod je nedosiahnuteľný pri súčasných zdrojoch.","Bod je efektívny, pretože firma využíva všetky zdroje.","Bod predstavuje maximálny možný zisk.","Bod znamená, že firma musí zvýšiť cenu výrobkov.","Bod je dosiahnuteľný, ale neefektívny."],a:4,p:1},
+{t:"V ekonomickom modeli považujeme neúrodu pšenice za faktor, ktorý vzniká mimo modelu. Sledujeme jej vplyv na rovnovážnu cenu pšenice. Ktoré tvrdenie je správne?",o:["Neúroda je exogénna premenná a rovnovážna cena je endogénna premenná.","Obe premenné sú endogénne.","Obe premenné sú exogénne.","Rovnovážna cena nemôže byť ovplyvnená neúrodou.","Neúroda je endogénna a cena exogénna premenná."],a:0,p:1},
+{t:"Výrobná firma chce maximalizovať svoj zisk, pričom je obmedzená kapacitou svojho skladu. O aký ekonomický problém ide?",o:["O pozitívne ekonomické rozhodovanie.","O pohyb po dopytovej krivke.","O účtovné zaznamenávanie nákladov.","O optimalizáciu pri ohraničujúcich podmienkach.","O automatické dosiahnutie trhovej rovnováhy."],a:3,p:1},
+{t:"Posúďte výrok: „Vláda by mala znížiť dane pre malé podniky.“ Ako ho klasifikujeme?",o:["Pozitívny, pretože opisuje súčasný stav ekonomiky.","Pozitívny, pretože obsahuje ekonomický pojem.","Normatívny, pretože vyjadruje hodnotový úsudok o tom, čo by sa malo urobiť.","Makroekonomický, pretože sa týka vlády.","Nemožno ho zaradiť medzi ekonomické výroky."],a:2,p:1},
+{t:"Cena čokolády vzrastie, pričom ostatné podmienky zostávajú nezmenené. Ako sa táto zmena prejaví v modeli dopytu?",o:["Nastane pohyb po tej istej dopytovej krivke k nižšiemu dopytovanému množstvu.","Dopytová krivka sa posunie doprava.","Ponuková krivka sa posunie doľava.","Dopytová krivka sa posunie doľava.","Dopytované množstvo sa automaticky zvýši."],a:0,p:1},
+{t:"Spotrebitelia začnú považovať určitý výrobok za modernejší a atraktívnejší. Jeho vlastná cena sa nemení. Čo sa stane?",o:["Ponuková krivka sa posunie doľava.","Dopytová krivka sa posunie doprava.","Nastane pohyb po ponukovej krivke.","Dopytová krivka sa posunie doľava.","Ponuková krivka sa posunie doprava."],a:1,p:1},
+{t:"Cena kávy vzrastie a za ostatných nezmenených podmienok sa zvýši dopyt po čaji. Aký ekonomický vzťah medzi týmito produktmi to naznačuje?",o:["Produkty sú komplementy.","Produkty sú substitúty.","Produkty spolu ekonomicky nesúvisia.","Ide o vzťah medzi ponukou a dopytom.","Ide o dva inferiórne produkty."],a:1,p:1},
+{t:"Cena elektrickej energie používanej pri výrobe vzrastie. Cena vyrábaného produktu sa nemení. Aký je bezprostredný dôsledok v modeli ponuky?",o:["Dopytová krivka sa posunie doprava.","Nastane pohyb po dopytovej krivke.","Ponuková krivka sa posunie doprava.","Ponuková krivka sa posunie doľava.","Dopytová krivka sa posunie doľava."],a:3,p:1},
+{t:"Na trhu sa zvýši dopyt, pričom ponuka zostáva nezmenená. Aký bude výsledok v novom rovnovážnom bode?",o:["Rovnovážna cena klesne a množstvo vzrastie.","Rovnovážna cena aj množstvo klesnú.","Rovnovážna cena aj rovnovážne množstvo vzrastú.","Rovnovážna cena vzrastie a množstvo klesne.","Obe veličiny zostanú nezmenené."],a:2,p:1},
+{t:"Na trhu súčasne rastie dopyt aj ponuka. Bez informácie o veľkosti jednotlivých zmien môžeme s istotou povedať, že:",o:["Rovnovážne množstvo vzrastie, ale zmena ceny je neurčitá.","Rovnovážna cena aj množstvo klesnú.","Rovnovážna cena vzrastie a množstvo klesne.","Rovnovážna cena zostane nezmenená.","Rovnovážne množstvo klesne."],a:0,p:1},
+{t:"Rovnovážna cena výrobku na trhu je 15 €. Štát stanoví cenový strop na úrovni 10 €. Čo nastane v základnom ekonomickom modeli?",o:["Vznikne prebytok výrobku.","Regulácia bude účinná a vznikne nedostatok výrobku.","Ponuková krivka sa automaticky posunie doprava.","Dopytová krivka sa posunie doľava.","Vždy sa vytvorí nová rovnováha pri stanovenej cene."],a:1,p:1},
+{t:"Trhová cena výrobku sa nachádza pod jeho rovnovážnou cenou. Čo očakávame v konkurenčnom modeli?",o:["Vzniká prebytok a tlak na pokles ceny.","Trh je automaticky v rovnováhe.","Ponuka a dopyt sa nemenia.","Vzniká prebytok a tlak na rast ceny.","Vzniká nedostatok (QD > QS) a tlak na rast ceny."],a:4,p:1},
+{t:"Výrobná firma zaviedla modernejšiu technológiu, vďaka ktorej dokáže vyrábať lacnejšie. Ako sa táto zmena prejaví na trhu?",o:["Dopytová krivka sa posunie doľava.","Nastane pohyb po dopytovej krivke.","Dopyt sa automaticky zníži.","Ponuka vzrastie a ponuková krivka sa posunie doprava.","Ponuková krivka sa posunie doľava."],a:3,p:1},
+{t:"Na trhu platia funkcie QD = 2 100 − 120P a QS = 300 + 60P. Vypočítajte rovnovážnu cenu a rovnovážne množstvo.",o:["P* = 8 €, Q* = 900","P* = 12 €, Q* = 900","P* = 10 €, Q* = 900","P* = 10 €, Q* = 1 200","P* = 900 €, Q* = 10"],a:2,p:2},
+{t:"Na trhu platia funkcie QD = 1 800 − 100P a QS = 300 + 50P. Ak je trhová cena P = 8 €, čo vznikne na trhu a v akej veľkosti?",o:["Nedostatok 300 jednotiek.","Prebytok 300 jednotiek.","Rovnováha.","Nedostatok 200 jednotiek.","Prebytok 500 jednotiek."],a:0,p:2},
+{t:"Celková užitočnosť spotrebiteľa pri spotrebe 1, 2 a 3 jednotiek výrobku predstavuje postupne 30, 50 a 65. Čo vyjadruje hodnota 15 pri prechode z 2 na 3 jednotky?",o:["Priemernú užitočnosť.","Celkovú užitočnosť dvoch jednotiek.","Rozpočtové obmedzenie.","Cenovú elasticitu dopytu.","Hraničnú užitočnosť tretej jednotky."],a:4,p:1},
+{t:"Spotrebiteľ sa po tej istej indiferenčnej krivke presunie z koša A (2, 10) do koša B (4, 6). Získa 2 dodatočné jednotky X a vzdá sa 4 jednotiek Y. Čo vyjadruje MRS?",o:["O koľko sa zvýši jeho rozpočet.","Koľkých jednotiek Y je ochotný vzdať sa za dodatočnú jednotku X pri nezmenenej užitočnosti.","Koľko eur stojí jedna jednotka X.","Koľko produktov firma vyrobí.","Percentuálnu zmenu dopytu."],a:1,p:1},
+{t:"Rozpočet spotrebiteľa sa zvýši zo 60 € na 90 €. Ceny oboch produktov zostávajú nezmenené. Ako sa zmení rozpočtová priamka?",o:["Posunie sa paralelne smerom dovnútra.","Otočí sa okolo priesečníka s osou X.","Sklon rozpočtovej priamky sa zmení.","Posunie sa paralelne smerom von, pričom jej sklon zostane nezmenený.","Zostane nezmenená."],a:3,p:1},
+{t:"Pri nezmenenom rozpočte a nezmenenej cene produktu Y klesne cena produktu X. Čo sa stane s rozpočtovou priamkou?",o:["Priesečník s osou X sa posunie smerom von a priamka sa otočí okolo nezmeneného priesečníka s osou Y.","Rozpočtová priamka sa posunie paralelne smerom dovnútra.","Priesečník s osou Y sa posunie smerom von, pričom priesečník s osou X zostane nezmenený.","Oba priesečníky zostanú nezmenené.","Indiferenčné krivky sa automaticky posunú."],a:0,p:1},
+{t:"Pri určitom spotrebiteľskom koši platí: MUx = 20, Px = 4 €, MUy = 12, Py = 4 €. Čo by mal spotrebiteľ urobiť, ak chce zvýšiť svoju užitočnosť?",o:["Presunúť časť výdavkov smerom k produktu X.","Presunúť výdavky k produktu Y.","Prestať kupovať oba produkty.","Zvýšiť cenu produktu X.","Nič, pretože podmienka optima už platí."],a:0,p:1},
+{t:"Pri cene produktu X = 8 € spotrebiteľ optimálne kupuje 2 jednotky. Pri cene X = 4 € kupuje 5 jednotiek. Rozpočet a cena produktu Y zostávajú nezmenené. Ktoré dvojice použijeme na zostrojenie individuálneho dopytu po X?",o:["(Px = 8, R = 2) a (Px = 4, R = 5)","(Qx = 2, P = 8) a (Qx = 5, P = 4)","(MUx = 2, Px = 8) a (MUx = 5, Px = 4)","Iba celé optimálne spotrebiteľské koše.","Dvojice (PCC, ICC)."],a:1,p:1},
+{t:"Pri rozpočte 50 € spotrebiteľ optimálne kupuje Qx = 3. Pri rozpočte 70 € optimálne kupuje Qx = 6. Ceny produktov sa nemenia. Ak chceme zostrojiť Engelovu krivku pre X a na horizontálnej osi znázorňujeme rozpočet, ktoré body použijeme?",o:["(3; 50) a (6; 70)","(50; 3) a (70; 6)","(50; 6) a (70; 3)","(Px; Qx)","(PCC; ICC)"],a:1,p:1},
+{t:"Príjem spotrebiteľa sa zvýši o 10 %, ale dopyt po určitom produkte klesne o 5 %. Čo naznačuje znamienko dôchodkovej elasticity?",o:["Ide o substitút.","Ide o komplement.","Ide o normálny produkt.","Ide o produkt s jednotkovou cenovou elasticitou.","Ide o inferiórny produkt."],a:4,p:1},
+{t:"Cena produktu Y vzrastie o 10 % a dopyt po produkte X vzrastie o 5 %. Čo naznačuje znamienko krížovej elasticity?",o:["Produkty sú komplementy.","Produkty sú vždy inferiórne.","Produkty sú substitúty.","Produkty nemajú žiadny ekonomický vzťah.","Produkty majú rovnakú vlastnú cenovú elasticitu."],a:2,p:1},
+{t:"Cena produktu vzrastie o 10 % a dopytované množstvo klesne o 25 %. Vypočítajte vlastnú cenovú elasticitu dopytu vrátane znamienka a klasifikujte dopyt.",o:["E = −0,4; dopyt je neelastický.","E = +2,5; dopyt je elastický.","E = +0,4; dopyt je neelastický.","E = −2,5; dopyt je elastický.","E = −1; dopyt je jednotkovo elastický."],a:3,p:2},
+{t:"Pri vnútornom spotrebiteľskom optime platí MUx/Px = MUy/Py. Ak MUx = 16, Px = 4 € a Py = 3 €, aká musí byť hodnota MUy?",o:["8","10","16","12","20"],a:3,p:2},
+{t:"Pri určitom množstve práce a kapitálu je maximálny možný výstup firmy TP = 250 jednotiek. Firma však skutočne vyrobí iba 220 jednotiek. Ako túto situáciu interpretujeme?",o:["Firma je technicky neefektívna, pretože pri daných vstupoch vyrába menej než maximálny možný výstup.","Firma automaticky maximalizuje zisk.","Firma musí mať príliš vysoké tržby.","Skutočný výstup automaticky určuje trhovú cenu.","Firma je technicky efektívna."],a:0,p:1},
+{t:"V krátkodobom modeli firmy je kapitál K fixným vstupom a práca L variabilným vstupom. Firma postupne zvyšuje množstvo práce, pričom kapitál nemení. Čo analyzujeme?",o:["Dlhodobú nákladovú minimalizáciu.","Posun trhovej dopytovej krivky.","Výnosy z variabilného výrobného faktora pri fixnom druhom vstupe.","Výnosy z rozsahu pri proporcionálnej zmene všetkých vstupov.","Zmenu preferencií spotrebiteľa."],a:2,p:1},
+{t:"V určitom bode produkčnej funkcie platí, že MPL je kladný, ale nižší než APL. Ktoré tvrdenie je správne?",o:["TP musí byť v maxime.","TP rastie, ale APL klesá.","APL musí byť nulový.","Firma automaticky maximalizuje zisk.","Kapitál K sa automaticky mení."],a:1,p:1},
+{t:"Prírastky celkového produktu (TP) po zapojení troch po sebe nasledujúcich dodatočných jednotiek práce sú 70, 60 a 50. Čo tieto údaje naznačujú?",o:["APL musí byť záporný.","TP už musí klesať.","Nastúpili klesajúce hraničné výnosy práce.","Ide o rastúce výnosy z rozsahu.","Firma je určite v treťom štádiu produkcie."],a:2,p:1},
+{t:"Pri určitej úrovni práce platí: MPL = 54 a APL = 45. Ktoré tvrdenie najlepšie zodpovedá tejto situácii?",o:["Priemerný produkt práce rastie a firma sa nachádza v I. štádiu produkcie.","Priemerný produkt práce klesá.","Firma sa určite nachádza v bode maximálneho zisku.","Celkový produkt musí byť nulový.","Kapitál už nie je fixným výrobným faktorom."],a:0,p:1},
+{t:"V produkčnom modeli nastane situácia, keď MPL = APL. Ktoré tvrdenie je správne?",o:["Zisk je v tomto bode vždy maximálny.","APL je vždy nulový.","Firma je určite v dlhom období.","APL dosahuje svoje maximum.","Cena výstupu sa musí rovnať mzde."],a:3,p:1},
+{t:"Firma porovnáva bod maximálneho celkového produktu (TP) s bodom maximálneho zisku. Ktoré tvrdenie je správne?",o:["Maximum zisku je vždy pri maxime APL.","Na určenie zisku nepotrebujeme poznať ceny ani náklady.","Oba body musia byť vždy totožné.","Maximum zisku je vždy pri maxime TP bez ohľadu na mzdu.","Tieto body nemusia byť totožné; maximum zisku závisí aj od ceny výstupu a ceny variabilného vstupu."],a:4,p:1},
+{t:"Pri L = 3 je celkový produkt TP = 140. Pri L = 4 je TP = 185. Vypočítajte intervalový hraničný produkt práce (MPL) medzi týmito dvoma úrovňami práce.",o:["35","45","40","50","42,5"],a:1,p:2}
+];
+const letters=["A","B","C","D","E"];
+let remaining=20*60, interval=null, finished=false;
+const intro=document.getElementById("intro"), exam=document.getElementById("exam"), results=document.getElementById("results");
+function renderQuestions(){
+ const root=document.getElementById("questions");
+ const sections={0:"I. Základy ekonomického myslenia",5:"II. Dopyt, ponuka a trhová rovnováha",16:"III. Teória spotrebiteľa",27:"IV. Teória firmy a produkcia"};
+ questions.forEach((q,i)=>{
+  if(sections[i]){const h=document.createElement("h2");h.textContent=sections[i];root.appendChild(h)}
+  const card=document.createElement("article");card.className="qcard";card.id="q"+i;
+  const head=document.createElement("div");head.className="qhead";head.innerHTML=`<span>Otázka ${i+1} z 35</span><b>${q.p} ${q.p===1?"bod":"body"}</b>`;
+  const title=document.createElement("p");title.className="qtext";title.textContent=q.t;
+  card.append(head,title);
+  q.o.forEach((opt,j)=>{
+   const label=document.createElement("label");label.className="option";
+   label.innerHTML=`<input type="radio" name="q${i}" value="${j}"><span><b>${letters[j]}.</b> ${opt}</span>`;
+   card.appendChild(label);
+  });
+  root.appendChild(card);
+ });
+}
+function start(){renderQuestions();intro.classList.add("hidden");exam.classList.remove("hidden");updateTimer();interval=setInterval(()=>{remaining--;updateTimer();if(remaining<=0)grade(true)},1000);window.scrollTo(0,0)}
+function updateTimer(){const m=Math.floor(remaining/60),s=remaining%60;const el=document.getElementById("timer");el.textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;if(remaining<=120)el.classList.add("warning")}
+function grade(auto=false){
+ if(finished)return;finished=true;clearInterval(interval);
+ let points=0,correct=0,answered=0;
+ questions.forEach((q,i)=>{
+  const chosen=document.querySelector(`input[name="q${i}"]:checked`);
+  const selected=chosen?Number(chosen.value):null;
+  if(selected!==null)answered++;
+  if(selected===q.a){points+=q.p;correct++}
+ });
+ exam.classList.add("hidden");results.classList.remove("hidden");
+ const pct=Math.round(points/40*100);
+ document.getElementById("score").textContent=`${points} / 40 bodov`;
+ document.getElementById("resultMeta").textContent=`Úspešnosť: ${pct} % · Správne odpovede: ${correct} z 35 · Zodpovedané otázky: ${answered} z 35`;
+ document.getElementById("resultMessage").textContent=auto?"Časový limit uplynul. Test sa automaticky ukončil a vyhodnotil.":"Test bol odovzdaný a vyhodnotený.";
+ const fb=document.getElementById("feedback");
+ const heading=document.createElement("h2");heading.textContent="Prehľad odpovedí";fb.appendChild(heading);
+ questions.forEach((q,i)=>{
+  const chosen=document.querySelector(`input[name="q${i}"]:checked`);
+  const selected=chosen?Number(chosen.value):null;
+  const item=document.createElement("div");item.className="feedback-item";
+  const status=selected===q.a?'<span class="good">Správne</span>':(selected===null?'<span class="bad">Nezodpovedané</span>':'<span class="bad">Nesprávne</span>');
+  item.innerHTML=`<h3>Otázka ${i+1} · ${q.p} ${q.p===1?"bod":"body"} · ${status}</h3>`;
+  const answer=document.createElement("div");answer.textContent=`Správna odpoveď: ${letters[q.a]}. ${q.o[q.a]}`;item.appendChild(answer);
+  if(selected!==null&&selected!==q.a){const yours=document.createElement("div");yours.className="small";yours.textContent=`Tvoja odpoveď: ${letters[selected]}. ${q.o[selected]}`;item.appendChild(yours)}
+  fb.appendChild(item);
+ });
+ window.scrollTo(0,0);
+}
+document.getElementById("startBtn").addEventListener("click",start);
+document.getElementById("submitBtn").addEventListener("click",()=>grade(false));
+</script>
+</body>
+</html>
